@@ -64,7 +64,7 @@
       "name": "تجميع الفيديو",
       "script": "Video_Automation/01_slideshow.py",
       "required": true,
-      "args": ["--images", "output/frames", "--audio", "output/voice_clean.wav", "--out", "output/video_raw.mp4", "--seconds-per-image", "6"]
+      "args": ["--images", "output/frames", "--audio", "output/voice_clean.wav", "--out", "output/video_raw.mp4"]
     },
     {
       "name": "حرق الترجمة",
