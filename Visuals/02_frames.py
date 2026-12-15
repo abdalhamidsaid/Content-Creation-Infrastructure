@@ -20,12 +20,25 @@ except ImportError:
 EXTS = ("*.jpg", "*.jpeg", "*.png", "*.webp")
 
 
+def cover(img: Image.Image, w: int, h: int) -> Image.Image:
+    """يكبّر الصورة لأكبر من المقاس وبعدين يقص من النص، من غير ما يمطّطها."""
+    sw, sh = img.size
+    factor = max(w / float(sw), h / float(sh))
+    big = img.resize((max(1, int(round(sw * factor))), max(1, int(round(sh * factor)))),
+                     Image.Resampling.LANCZOS)
+    left = (big.width - w) // 2
+    top = (big.height - h) // 2
+    return big.crop((left, top, left + w, top + h))
+
+
 def fit(img: Image.Image, size: tuple) -> Image.Image:
     w, h = size
-    bg = img.convert("RGB").resize((w, h))
+    # الخلفية لازم تتقص (cover) مش تتمطّط، وإلا الصورة الأفقية بتتبهدل عموديًا
+    # وباين فيها شدّ وملمس مش طبيعي.
+    bg = cover(img.convert("RGB"), w, h)
     bg = bg.filter(ImageFilter.GaussianBlur(40))
     fg = img.copy()
-    fg.thumbnail((w, h), Image.LANCZOS)
+    fg.thumbnail((w, h), Image.Resampling.LANCZOS)
     x = (w - fg.width) // 2
     y = (h - fg.height) // 2
     bg.paste(fg, (x, y), fg if fg.mode == "RGBA" else None)
