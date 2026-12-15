@@ -1,0 +1,6 @@
+# كل المكتبات دي مجانية ومفتوحة المصدر
+trafilatura>=2.0.0
+markitdown>=0.0.1
+language_tool_python>=3.3.0
+camel-tools>=1.5.4
+requests>=2.32.0
