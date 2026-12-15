@@ -38,9 +38,13 @@ def main() -> None:
         video = video.with_effects([vfx.FadeIn(a.fade), vfx.FadeOut(a.fade)])
 
     if a.audio and os.path.exists(a.audio):
+        from moviepy import vfx
         voice = AudioFileClip(a.audio)
-        if voice.duration > video.duration:
-            video = video.with_duration(voice.duration)
+        if voice.duration > video.duration + 0.05:
+            # الصوت أطول من المقاطع: نعيد تشغيل المقاطع لحد ما تغطي الصوت.
+            # with_duration لوحدها بتطوّل المدة من غير ما تملأ الفريمات،
+            # فالفيديو بيطلع أطول من الصورة اللي فيه أو التصدير بيفشل.
+            video = video.with_effects([vfx.Loop(duration=voice.duration)])
         video = video.with_audio(CompositeAudioClip([voice]))
 
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
