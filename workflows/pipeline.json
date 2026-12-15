@@ -1,0 +1,76 @@
+{
+  "name": "الفيديو الرأسي القياسي",
+  "output": {
+    "size": "1080x1920",
+    "fps": 30,
+    "lufs": -14
+  },
+  "steps": [
+    {
+      "name": "أفكار",
+      "script": "Scripts/01_ideas.py",
+      "required": false,
+      "args": ["--topic", "موضوع الفيديو", "--count", "10", "--out", "output/ideas.json"]
+    },
+    {
+      "name": "بحث",
+      "script": "Scripts/02_research.py",
+      "required": false,
+      "args": ["--urls-file", "refs.txt", "--out-dir", "output/research"]
+    },
+    {
+      "name": "هيكل السكريبت",
+      "script": "Scripts/03_outline.py",
+      "required": false,
+      "args": ["--notes", "output/research", "--topic", "موضوع الفيديو", "--out", "output/outline.json"]
+    },
+    {
+      "name": "تدقيق",
+      "script": "Scripts/04_grammar_check.py",
+      "required": false,
+      "args": ["--file", "output/script.txt", "--language", "ar"]
+    },
+    {
+      "name": "تحويل النص لصوت",
+      "script": "Audio/02_tts_piper.py",
+      "required": false,
+      "args": ["--text-file", "output/script.txt", "--model", "models/ar_JO-kareem-medium.onnx", "--out", "output/voice.wav"]
+    },
+    {
+      "name": "تنضيف الصوت",
+      "script": "Audio/03_clean_audio.py",
+      "required": false,
+      "args": ["--in", "output/voice.wav", "--out", "output/voice_clean.wav"]
+    },
+    {
+      "name": "الترجمة",
+      "script": "Audio/01_transcribe.py",
+      "required": false,
+      "args": ["--audio", "output/voice_clean.wav", "--language", "ar", "--out-prefix", "output/captions"]
+    },
+    {
+      "name": "إزالة الخلفية",
+      "script": "Visuals/01_remove_bg.py",
+      "required": false,
+      "args": ["--in-dir", "raw", "--out-dir", "output/nobg"]
+    },
+    {
+      "name": "الإطارات الرأسية",
+      "script": "Visuals/02_frames.py",
+      "required": false,
+      "args": ["--in-dir", "output/nobg", "--out-dir", "output/frames", "--size", "1080x1920"]
+    },
+    {
+      "name": "تجميع الفيديو",
+      "script": "Video_Automation/01_slideshow.py",
+      "required": true,
+      "args": ["--images", "output/frames", "--audio", "output/voice_clean.wav", "--out", "output/video_raw.mp4", "--seconds-per-image", "6"]
+    },
+    {
+      "name": "حرق الترجمة",
+      "script": "Video_Automation/02_burn_subs.py",
+      "required": true,
+      "args": ["--video", "output/video_raw.mp4", "--subs", "output/captions.srt", "--out", "output/video_final.mp4"]
+    }
+  ]
+}
