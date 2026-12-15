@@ -22,7 +22,9 @@ def run(step: dict, base: str) -> None:
     cmd = [sys.executable, script] + step.get("args", [])
     print("\n==> " + step["name"])
     print("    " + " ".join(cmd))
-    result = subprocess.run(cmd)
+    # المسارات في args (زي output/ و raw/) متكتبة بالنسبة لجذر المستودع،
+    # فبنشغّل الخطوة من جذر المستودع مهما كان المجلد اللي اتشغّل منه الأمر.
+    result = subprocess.run(cmd, cwd=base)
     if result.returncode != 0:
         print("فشلت الخطوة: " + step["name"])
         if step.get("required", True):
